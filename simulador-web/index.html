@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de robot · Estación espacial</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="cabecera">
+  <div class="contenedor">
+    <p class="sup">Fundamentos de Robótica · Challenge #4</p>
+    <h1>🚀 Simulador de transporte espacial</h1>
+    <p class="lead">Escribe un programa en Python, pulsa <strong>Ejecutar</strong> y mira al robot recoger el módulo y entregarlo en la zona de ensamblaje.</p>
+  </div>
+</header>
+
+<main class="contenedor">
+  <div class="app">
+    <!-- ================= PROGRAMA ================= -->
+    <section class="panel" aria-labelledby="t-programa">
+      <h2 id="t-programa">1. Programa</h2>
+
+      <div class="selector-modo" role="group" aria-label="Modo de programación">
+        <button type="button" id="modoInstrucciones" class="modo-btn seleccionado" aria-pressed="true">1. Instrucciones</button>
+        <button type="button" id="modoPython" class="modo-btn" aria-pressed="false">2. Python LEGO SPIKE Prime</button>
+      </div>
+      <div id="paletaInstrucciones" class="paleta" role="group" aria-label="Bloques de instrucciones (clic para añadir)">
+        <button type="button" class="bloque b-mover" data-code='mover("norte")'>⬆ norte</button>
+        <button type="button" class="bloque b-mover" data-code='mover("sur")'>⬇ sur</button>
+        <button type="button" class="bloque b-mover" data-code='mover("este")'>➡ este</button>
+        <button type="button" class="bloque b-mover" data-code='mover("oeste")'>⬅ oeste</button>
+        <button type="button" class="bloque b-recoger" data-code="recoger()">📦 recoger</button>
+        <button type="button" class="bloque b-entregar" data-code="entregar()">✅ entregar</button>
+      </div>
+
+      <div class="editor-caja">
+        <div class="gutter" id="gutter" aria-hidden="true"></div>
+        <label for="editor" class="solo-lectores">Código Python de la misión</label>
+        <textarea id="editor" spellcheck="false" wrap="off" autocomplete="off" autocapitalize="off"
+          placeholder='mover("este")&#10;mover("este")&#10;recoger()'></textarea>
+      </div>
+      <p class="ayuda" id="ayudaEditor">Una instrucción por línea. Funciones: <code>mover("norte"|"sur"|"este"|"oeste")</code>, <code>recoger()</code>, <code>entregar()</code>. Los comentarios con <code>#</code> se ignoran.</p>
+      <p class="nota-python" id="notaPython" hidden>Este modo muestra sintaxis Python y las importaciones de SPIKE Prime. El tablero interpreta las llamadas <code>mover()</code>, <code>recoger()</code> y <code>entregar()</code>; no ejecuta el código en un hub físico.</p>
+
+      <div class="controles">
+        <button type="button" id="btnEjecutar" class="primario">▶ Ejecutar</button>
+        <button type="button" id="btnPaso">⏭ Paso a paso</button>
+        <button type="button" id="btnReiniciar">↺ Reiniciar</button>
+        <button type="button" id="btnLimpiar" class="suave">🗑 Borrar código</button>
+      </div>
+      <div class="velocidad">
+        <label for="velocidad">Velocidad</label>
+        <input type="range" id="velocidad" min="1" max="10" value="6">
+      </div>
+    </section>
+
+    <!-- ================= ESTACIÓN ================= -->
+    <section class="panel" aria-labelledby="t-estacion">
+      <h2 id="t-estacion">2. Estación espacial (5 × 5)</h2>
+
+      <div class="envoltorio">
+        <div class="esquina"></div>
+        <div class="etq-col" id="etqCol" aria-hidden="true"></div>
+        <div class="etq-fila" id="etqFila" aria-hidden="true"></div>
+        <div class="tablero" id="tablero" role="img" aria-label="Mapa de la estación con robot, módulo, zona de entrega y obstáculos">
+          <div class="robot" id="robot"><span class="r-ico">🤖</span><span class="r-carga" id="rCarga">📦</span></div>
+        </div>
+      </div>
+      <p class="leyenda"><span>🤖 Robot</span><span>📦 Módulo</span><span>🛰️ Entrega</span><span>☄️ Obstáculo</span></p>
+
+      <div class="estado" aria-live="polite">
+        <div class="dato"><span class="k">Posición (fila, col)</span><span class="v" id="posTxt">(1, 1)</span></div>
+        <div class="dato"><span class="k">Módulo</span><span class="v" id="moduloTxt">disponible</span></div>
+        <div class="dato ancho">
+          <span class="k">Energía: <strong id="energiaTxt">8</strong> / 8</span>
+          <div class="energia" id="energia" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div id="banner" class="banner listo" role="status" aria-live="polite">Listo para ejecutar.</div>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="t-registro">
+    <h2 id="t-registro">3. Registro de acciones</h2>
+    <ol id="registro" class="registro"><li class="vacio">Aún no se ha ejecutado ninguna acción.</li></ol>
+  </section>
+
+  <!-- ================= PRUEBAS ================= -->
+  <section class="panel" aria-labelledby="t-pruebas">
+    <h2 id="t-pruebas">4. Casos de prueba</h2>
+    <div class="fila-pruebas">
+      <div>
+        <label for="selCaso">Caso</label>
+        <select id="selCaso"></select>
+      </div>
+      <button type="button" id="btnCargar">Cargar caso en el editor</button>
+      <button type="button" id="btnTodos" class="primario">✔ Ejecutar los 6 casos</button>
+    </div>
+    <p id="esperado" class="esperado"></p>
+
+    <div class="tabla-caja" id="tablaCaja" hidden>
+      <table>
+        <caption>Resultados de los 6 casos (haz una captura para la evidencia)</caption>
+        <thead><tr><th scope="col">Caso</th><th scope="col">Código ingresado</th><th scope="col">Resultado esperado</th><th scope="col">Resultado observado</th><th scope="col">¿Coincide?</th></tr></thead>
+        <tbody id="tablaPruebas"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="pie contenedor">Simulador educativo · Reglas: 8 de energía, cada movimiento cuesta 1, recoger/entregar cuestan 0.</footer>
+
+<script src="simulador.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
